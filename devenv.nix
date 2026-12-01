@@ -176,19 +176,22 @@ in
           fi
         done
 
-        # Claude Code keeps the caller's config directory on every platform
-        # (~/.claude by default), so the module must never route it into the
-        # agents layer.
+        # Claude Code and Pi keep the caller's config directories on every
+        # platform (the host's agent-toolkit Profile, or each tool's default),
+        # so the module must never route them into the agents layer.
         if [ "''${CLAUDE_CONFIG_DIR:-}" = "$HOME/.local/share/agents/claude" ]; then
           printf 'CLAUDE_CONFIG_DIR must not point into the agents layer\n' >&2
           exit 1
         fi
+        if [ "''${PI_CODING_AGENT_DIR:-}" = "$HOME/.local/share/agents/pi" ]; then
+          printf 'PI_CODING_AGENT_DIR must not point into the agents layer\n' >&2
+          exit 1
+        fi
 
-        # Linux routes gh and Pi configuration through the host layer. Darwin
-        # leaves both undefined, so there is nothing module-owned to assert there.
+        # Linux routes gh configuration through the host layer. Darwin leaves
+        # it undefined, so there is nothing module-owned to assert there.
         if [ "$(uname -s)" = Linux ]; then
           assert_equal GH_CONFIG_DIR "$HOME/.local/share/agents/gh" "$GH_CONFIG_DIR"
-          assert_equal PI_CODING_AGENT_DIR "$HOME/.local/share/agents/pi" "$PI_CODING_AGENT_DIR"
         fi
       '';
       # Project-scoped services run only from the main checkout.
@@ -203,12 +206,11 @@ in
         exec = ''exec project update'';
       };
     }
-    # Linux uses the host layer for gh and Pi configuration; Darwin leaves both
-    # undefined so each tool preserves its caller configuration. Claude Code is
-    # left alone everywhere: its config directory stays the caller's.
+    # Linux uses the host layer for gh configuration; Darwin leaves it
+    # undefined so gh preserves its caller configuration. Claude Code and Pi
+    # are left alone everywhere: their config directories stay the caller's.
     (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       env.GH_CONFIG_DIR = "${homeDirectory}/.local/share/agents/gh";
-      env.PI_CODING_AGENT_DIR = "${homeDirectory}/.local/share/agents/pi";
     })
   ];
 }
