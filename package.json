@@ -20,13 +20,13 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@oxlint/plugins": "1.83.0",
-    "@types/bun": "1.4.2",
-    "@types/node": "^26.6.1",
-    "lefthook": "^2.1.14",
-    "oxfmt": "^0.68.0",
-    "oxlint": "^1.83.0",
-    "typescript": "^7.0.2"
+    "@oxlint/plugins": "1.98.0",
+    "@types/bun": "1.4.5",
+    "@types/node": "^26.6.12",
+    "lefthook": "^2.3.3",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2"
   },
   "engines": {
     "bun": ">=1.1.0"
