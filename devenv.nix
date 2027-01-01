@@ -13,7 +13,6 @@ let
     else
       { };
   scoped = declaration.services.scoped or [ ];
-  homeDirectory = builtins.getEnv "HOME";
   agentsPackages = inputs.agents.packages.${pkgs.stdenv.hostPlatform.system};
   project = agentsPackages.project;
   claudeStatusLine = agentsPackages."claude-status-line";
@@ -209,8 +208,11 @@ in
     # Linux uses the host layer for gh configuration; Darwin leaves it
     # undefined so gh preserves its caller configuration. Claude Code and Pi
     # are left alone everywhere: their config directories stay the caller's.
+    # Exported at shell start because pure evaluation cannot see HOME.
     (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-      env.GH_CONFIG_DIR = "${homeDirectory}/.local/share/agents/gh";
+      enterShell = ''
+        export GH_CONFIG_DIR="$HOME/.local/share/agents/gh"
+      '';
     })
   ];
 }
